@@ -2,5 +2,7 @@
   "name": "يومي مع الله",
   "description": "برنامج ديني شخصي متوازن ينظم يومك حول أوقات الصلاة وساعات العمل، مع هدي النبي ﷺ وتوجيهات العلماء، وأذكار موثقة، ومحاسبة هادئة قبل النوم دون إنترنت.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
