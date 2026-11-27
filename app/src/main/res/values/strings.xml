@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">يومي مع الله</string>
+    <string name="greeting_title">السلام عليك، يوم مبارك</string>
+    <string name="greeting_subtitle">ابدأ يومك بنية صالحة، واجعل عملك عبادة.</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_schedule">البرنامج</string>
+    <string name="nav_library">المكتبة</string>
+    <string name="nav_muhasabah">المحاسبة</string>
+    <string name="settings_title">الإعدادات والتوقيت</string>
+    <string name="next_prayer_label">الصلاة القادمة</string>
+    <string name="local_time_tunisia">بحسب التوقيت المحلي</string>
+    <string name="today_program_title">برنامج اليوم</string>
+    <string name="today_pause_title">وقفة اليوم</string>
+    <string name="notification_channel_name">تنبيهات يومي مع الله الهادئة</string>
+    <string name="notification_channel_desc">تذكيرات لطيفة بأوقات الصلاة والأذكار والمحاسبة المسائية</string>
+</resources>
