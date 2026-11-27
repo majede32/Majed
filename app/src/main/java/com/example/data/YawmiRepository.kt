@@ -1,7 +1,7 @@
 package com.example.data
 
-import com.example.data.local.DailyProgressDao
 import com.example.data.local.DailyProgressEntity
+import com.example.data.local.DailyProgressSqliteStore
 import com.example.data.local.SettingsDataStore
 import com.example.domain.DailyPrayerTimes
 import com.example.domain.PrayerTimesCalculator
@@ -12,7 +12,7 @@ import java.util.Calendar
 import java.util.Locale
 
 class YawmiRepository(
-    private val dao: DailyProgressDao,
+    private val store: DailyProgressSqliteStore,
     private val settingsDataStore: SettingsDataStore
 ) {
     val settingsFlow: Flow<UserSettings> = settingsDataStore.settingsFlow
@@ -22,20 +22,20 @@ class YawmiRepository(
         return sdf.format(Calendar.getInstance().time)
     }
 
-    fun observeTodayProgress(): Flow<DailyProgressEntity?> = dao.observeDay(todayIso())
+    fun observeTodayProgress(): Flow<DailyProgressEntity?> = store.observeDay(todayIso())
 
-    fun observeRecentDays(): Flow<List<DailyProgressEntity>> = dao.observeRecentDays()
+    fun observeRecentDays(): Flow<List<DailyProgressEntity>> = store.observeRecentDays()
 
     suspend fun toggleProgramItem(itemId: String) {
         val dateIso = todayIso()
-        val current = dao.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
+        val current = store.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
         val set = current.completedSet().toMutableSet()
         if (set.contains(itemId)) {
             set.remove(itemId)
         } else {
             set.add(itemId)
         }
-        dao.upsert(
+        store.upsert(
             current.copy(
                 completedItemIds = set.joinToString(","),
                 updatedAtMillis = System.currentTimeMillis()
@@ -45,8 +45,8 @@ class YawmiRepository(
 
     suspend fun saveDailyGoal(goalText: String) {
         val dateIso = todayIso()
-        val current = dao.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
-        dao.upsert(
+        val current = store.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
+        store.upsert(
             current.copy(
                 dailyGoalText = goalText.trim(),
                 updatedAtMillis = System.currentTimeMillis()
@@ -56,8 +56,8 @@ class YawmiRepository(
 
     suspend fun setTodayRestDayOverride(isRestDay: Boolean) {
         val dateIso = todayIso()
-        val current = dao.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
-        dao.upsert(
+        val current = store.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
+        store.upsert(
             current.copy(
                 isRestDayOverride = isRestDay,
                 updatedAtMillis = System.currentTimeMillis()
@@ -73,12 +73,12 @@ class YawmiRepository(
         istighfarCount: Int
     ) {
         val dateIso = todayIso()
-        val current = dao.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
+        val current = store.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
         val completed = current.completedSet().toMutableSet()
         if (goodMoment.isNotBlank() || sincereWorkChecked || istighfarCount > 0) {
             completed.add("nightly_muhasabah")
         }
-        dao.upsert(
+        store.upsert(
             current.copy(
                 completedItemIds = completed.joinToString(","),
                 goodMomentText = goodMoment.trim(),

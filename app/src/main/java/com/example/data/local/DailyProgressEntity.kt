@@ -1,11 +1,7 @@
 package com.example.data.local
 
-import androidx.room.Entity
-import androidx.room.PrimaryKey
-
-@Entity(tableName = "daily_progress")
 data class DailyProgressEntity(
-    @PrimaryKey val dateIso: String,
+    val dateIso: String,
     val completedItemIds: String = "",
     val dailyGoalText: String = "",
     val isRestDayOverride: Boolean? = null,
