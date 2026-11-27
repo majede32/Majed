@@ -57,22 +57,19 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as YawmiApplication
     private val repository = app.repository
 
-    private val tickerFlow = MutableStateFlow(System.currentTimeMillis())
+    private val tickerFlow = kotlinx.coroutines.flow.flow {
+        emit(System.currentTimeMillis())
+        while (true) {
+            delay(30_000L)
+            emit(System.currentTimeMillis())
+        }
+    }
     private val pauseOffsetFlow = MutableStateFlow(0)
     private val libraryTabFlow = MutableStateFlow(0)
     private val dhikrCategoryFlow = MutableStateFlow(DhikrCategory.MORNING)
     private val wisdomTopicFlow = MutableStateFlow(WisdomTopic.ALL)
     private val dhikrTapCountsFlow = MutableStateFlow<Map<String, Int>>(emptyMap())
     private val feedbackFlow = MutableStateFlow<String?>(null)
-
-    init {
-        viewModelScope.launch {
-            while (true) {
-                delay(30_000L)
-                tickerFlow.value = System.currentTimeMillis()
-            }
-        }
-    }
 
     private data class UiMeta(
         val tick: Long,

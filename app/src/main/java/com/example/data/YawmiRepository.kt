@@ -7,6 +7,8 @@ import com.example.domain.DailyPrayerTimes
 import com.example.domain.PrayerTimesCalculator
 import com.example.domain.UserSettings
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -15,6 +17,7 @@ class YawmiRepository(
     private val store: DailyProgressSqliteStore,
     private val settingsDataStore: SettingsDataStore
 ) {
+    private val writeMutex = Mutex()
     val settingsFlow: Flow<UserSettings> = settingsDataStore.settingsFlow
 
     fun todayIso(): String {
@@ -26,7 +29,7 @@ class YawmiRepository(
 
     fun observeRecentDays(): Flow<List<DailyProgressEntity>> = store.observeRecentDays()
 
-    suspend fun toggleProgramItem(itemId: String) {
+    suspend fun toggleProgramItem(itemId: String) = writeMutex.withLock {
         val dateIso = todayIso()
         val current = store.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
         val set = current.completedSet().toMutableSet()
@@ -43,7 +46,7 @@ class YawmiRepository(
         )
     }
 
-    suspend fun saveDailyGoal(goalText: String) {
+    suspend fun saveDailyGoal(goalText: String) = writeMutex.withLock {
         val dateIso = todayIso()
         val current = store.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
         store.upsert(
@@ -54,7 +57,7 @@ class YawmiRepository(
         )
     }
 
-    suspend fun setTodayRestDayOverride(isRestDay: Boolean) {
+    suspend fun setTodayRestDayOverride(isRestDay: Boolean) = writeMutex.withLock {
         val dateIso = todayIso()
         val current = store.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
         store.upsert(
@@ -71,7 +74,7 @@ class YawmiRepository(
         sincereWorkChecked: Boolean,
         noInjusticeChecked: Boolean,
         istighfarCount: Int
-    ) {
+    ) = writeMutex.withLock {
         val dateIso = todayIso()
         val current = store.getDayOnce(dateIso) ?: DailyProgressEntity(dateIso = dateIso)
         val completed = current.completedSet().toMutableSet()
