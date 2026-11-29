@@ -80,7 +80,7 @@ fun NextPrayerHeroCard(
         ) {
             Image(
                 painter = painterResource(id = R.drawable.img_hero_dawn),
-                contentDescription = null,
+                contentDescription = "خلفية فجر هادئة",
                 modifier = Modifier
                     .matchParentSize(),
                 contentScale = ContentScale.Crop,
@@ -112,7 +112,7 @@ fun NextPrayerHeroCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Outlined.Schedule,
-                            contentDescription = null,
+                            contentDescription = "مؤقت الصلاة القادمة",
                             tint = Color(0xFFE5C170),
                             modifier = Modifier.size(18.dp)
                         )
@@ -351,7 +351,7 @@ fun ProgramChecklistRow(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.MenuBook,
-                            contentDescription = null,
+                            contentDescription = "فتح المكتبة",
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -390,7 +390,7 @@ fun TodayPauseCard(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Outlined.AutoAwesome,
-                        contentDescription = null,
+                        contentDescription = "وقفة تأمل",
                         tint = MaterialTheme.colorScheme.tertiary,
                         modifier = Modifier.size(18.dp)
                     )

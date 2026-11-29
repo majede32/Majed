@@ -100,7 +100,7 @@ fun MuhasabahScreen(
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Image(
                         painter = painterResource(id = R.drawable.img_evening_serenity),
-                        contentDescription = null,
+                        contentDescription = "خلفية سكون المساء",
                         modifier = Modifier.matchParentSize(),
                         contentScale = ContentScale.Crop
                     )
@@ -124,7 +124,7 @@ fun MuhasabahScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
                                 imageVector = Icons.Outlined.NightsStay,
-                                contentDescription = null,
+                                contentDescription = "محاسبة المساء",
                                 tint = Color(0xFFE5C170)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -253,7 +253,7 @@ fun MuhasabahScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.FavoriteBorder,
-                                    contentDescription = null
+                                    contentDescription = "أيقونة الاستغفار"
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(

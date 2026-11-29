@@ -115,7 +115,7 @@ data class UserSettings(
     // Calendar.SUNDAY = 1, ..., Calendar.SATURDAY = 7
     val restDays: Set<Int> = setOf(1, 7),
     val notificationsEnabled: Boolean = false,
-    val muteDuringWork: Boolean = true,
+    val muteDuringWork: Boolean = false,
     val morningReminderEnabled: Boolean = true,
     val prayerReminderEnabled: Boolean = true,
     val eveningMuhasabahEnabled: Boolean = true

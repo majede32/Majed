@@ -105,7 +105,7 @@ fun HomeScreen(
                         leadingIcon = {
                             Icon(
                                 imageVector = if (state.isRestDayToday) Icons.Outlined.Weekend else Icons.Outlined.WbSunny,
-                                contentDescription = null
+                                contentDescription = if (state.isRestDayToday) "أيقونة يوم راحة" else "أيقونة يوم عمل"
                             )
                         },
                         modifier = Modifier.testTag("home_rest_day_chip")
@@ -235,7 +235,7 @@ fun HomeScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Flag,
-                        contentDescription = null,
+                        contentDescription = "هدف اليوم",
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(12.dp))

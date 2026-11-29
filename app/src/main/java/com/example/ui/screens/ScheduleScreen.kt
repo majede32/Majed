@@ -98,7 +98,7 @@ fun ScheduleScreen(
                         leadingIcon = {
                             Icon(
                                 imageVector = if (state.isRestDayToday) Icons.Outlined.Weekend else Icons.Outlined.WorkOutline,
-                                contentDescription = null
+                                contentDescription = if (state.isRestDayToday) "أيقونة يوم راحة" else "أيقونة يوم عمل"
                             )
                         },
                         modifier = Modifier.testTag("schedule_rest_day_toggle")
@@ -177,7 +177,7 @@ fun ScheduleScreen(
                                         DayPhase.AFTER_WORK -> Icons.Outlined.WbTwilight
                                         DayPhase.BEFORE_SLEEP -> Icons.Outlined.NightsStay
                                     },
-                                    contentDescription = null,
+                                    contentDescription = phaseTitle,
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                                 Column(modifier = Modifier.padding(start = 10.dp)) {

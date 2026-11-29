@@ -135,7 +135,7 @@ fun SettingsScreen(
                     onClick = { coroutineScope.launch { listState.animateScrollToItem(1) } },
                     label = { Text("١. الموقع والصلاة") },
                     leadingIcon = {
-                        Icon(Icons.Outlined.LocationOn, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Outlined.LocationOn, contentDescription = "قسم الموقع", modifier = Modifier.size(16.dp))
                     }
                 )
                 FilterChip(
@@ -143,7 +143,7 @@ fun SettingsScreen(
                     onClick = { coroutineScope.launch { listState.animateScrollToItem(3) } },
                     label = { Text("٢. الدوام والراحة") },
                     leadingIcon = {
-                        Icon(Icons.Outlined.WorkOutline, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Outlined.WorkOutline, contentDescription = "قسم الدوام", modifier = Modifier.size(16.dp))
                     }
                 )
                 FilterChip(
@@ -151,7 +151,7 @@ fun SettingsScreen(
                     onClick = { coroutineScope.launch { listState.animateScrollToItem(5) } },
                     label = { Text("٣. التنبيهات الهادئة") },
                     leadingIcon = {
-                        Icon(Icons.Outlined.NotificationsActive, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(Icons.Outlined.NotificationsActive, contentDescription = "قسم التنبيهات", modifier = Modifier.size(16.dp))
                     }
                 )
             }
@@ -224,7 +224,7 @@ fun SettingsScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.MyLocation,
-                                contentDescription = null
+                                contentDescription = "تحديد الموقع الجغرافي"
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text("تحديد موقعي")
@@ -374,8 +374,8 @@ fun SettingsScreen(
                     )
 
                     SettingSwitchRow(
-                        title = "إيقاف التنبيهات أثناء العمل",
-                        subtitle = "عدم إرسال تذكيرات خلال ساعات الدوام المحددة",
+                        title = "إيقاف التذكيرات الأخرى أثناء العمل",
+                        subtitle = "كتم تنبيهات الصباح والمساء إن صادفت ساعات العمل (ولا يكتم الصلاة)",
                         checked = settings.muteDuringWork,
                         enabled = settings.notificationsEnabled,
                         onCheckedChange = { onUpdateNotifications(null, it, null, null, null) },
@@ -393,7 +393,7 @@ fun SettingsScreen(
 
                     SettingSwitchRow(
                         title = "تنبيه الظهر والعصر",
-                        subtitle = "التنبيه وفق توقيت مدينتك (يتوقف إذا فُعّل وضع التركيز)",
+                        subtitle = "يتجدد يوميًا تلقائيًا حسب توقيت مدينتك حتى أثناء ساعات الدوام",
                         checked = settings.prayerReminderEnabled,
                         enabled = settings.notificationsEnabled,
                         onCheckedChange = { onUpdateNotifications(null, null, null, it, null) },
@@ -477,7 +477,7 @@ private fun SettingsStickyHeader(
         ) {
             Icon(
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = title,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp)
             )

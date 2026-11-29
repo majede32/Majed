@@ -18,25 +18,15 @@ class DailyProgressSqliteStore(context: Context) :
     private val changeSignal = MutableStateFlow(0L)
 
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL(
-            """
-            CREATE TABLE IF NOT EXISTS $TABLE_NAME (
-                dateIso TEXT PRIMARY KEY,
-                completedItemIds TEXT NOT NULL DEFAULT '',
-                dailyGoalText TEXT NOT NULL DEFAULT '',
-                isRestDayOverride INTEGER,
-                goodMomentText TEXT NOT NULL DEFAULT '',
-                improveMomentText TEXT NOT NULL DEFAULT '',
-                sincereWorkChecked INTEGER NOT NULL DEFAULT 0,
-                noInjusticeChecked INTEGER NOT NULL DEFAULT 0,
-                istighfarCount INTEGER NOT NULL DEFAULT 0,
-                updatedAtMillis INTEGER NOT NULL DEFAULT 0
-            )
-            """.trimIndent()
-        )
+        db.execSQL(CREATE_DAILY_TABLE_SQL)
+        db.execSQL(CREATE_DHIKR_TABLE_SQL)
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            db.execSQL(CREATE_DHIKR_TABLE_SQL)
+        }
+    }
 
     fun observeDay(dateIso: String): Flow<DailyProgressEntity?> =
         changeSignal.map { queryDaySync(dateIso) }.flowOn(Dispatchers.IO)
@@ -44,8 +34,20 @@ class DailyProgressSqliteStore(context: Context) :
     fun observeRecentDays(): Flow<List<DailyProgressEntity>> =
         changeSignal.map { queryRecentDaysSync() }.flowOn(Dispatchers.IO)
 
+    fun observeDhikrCounts(dateIso: String): Flow<Map<String, Int>> =
+        changeSignal.map { queryDhikrCountsSync(dateIso) }.flowOn(Dispatchers.IO)
+
     suspend fun getDayOnce(dateIso: String): DailyProgressEntity? = withContext(Dispatchers.IO) {
         queryDaySync(dateIso)
+    }
+
+    suspend fun getDhikrCountOnce(dateIso: String, dhikrId: String): Int = withContext(Dispatchers.IO) {
+        readableDatabase.rawQuery(
+            "SELECT count FROM $DHIKR_TABLE_NAME WHERE dateIso = ? AND dhikrId = ? LIMIT 1",
+            arrayOf(dateIso, dhikrId)
+        ).use { cursor ->
+            if (cursor.moveToFirst()) cursor.getInt(0) else 0
+        }
     }
 
     suspend fun upsert(entity: DailyProgressEntity) = withContext(Dispatchers.IO) {
@@ -67,6 +69,27 @@ class DailyProgressSqliteStore(context: Context) :
         }
         writableDatabase.insertWithOnConflict(
             TABLE_NAME,
+            null,
+            values,
+            SQLiteDatabase.CONFLICT_REPLACE
+        )
+        changeSignal.value += 1
+    }
+
+    suspend fun upsertDhikrCount(
+        dateIso: String,
+        dhikrId: String,
+        count: Int,
+        updatedAtMillis: Long = System.currentTimeMillis()
+    ) = withContext(Dispatchers.IO) {
+        val values = ContentValues().apply {
+            put("dateIso", dateIso)
+            put("dhikrId", dhikrId)
+            put("count", count.coerceAtLeast(0))
+            put("updatedAtMillis", updatedAtMillis)
+        }
+        writableDatabase.insertWithOnConflict(
+            DHIKR_TABLE_NAME,
             null,
             values,
             SQLiteDatabase.CONFLICT_REPLACE
@@ -96,6 +119,19 @@ class DailyProgressSqliteStore(context: Context) :
         return list
     }
 
+    private fun queryDhikrCountsSync(dateIso: String): Map<String, Int> {
+        val counts = mutableMapOf<String, Int>()
+        readableDatabase.rawQuery(
+            "SELECT dhikrId, count FROM $DHIKR_TABLE_NAME WHERE dateIso = ?",
+            arrayOf(dateIso)
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                counts[cursor.getString(0)] = cursor.getInt(1)
+            }
+        }
+        return counts
+    }
+
     private fun readRow(cursor: Cursor): DailyProgressEntity {
         val restIdx = cursor.getColumnIndexOrThrow("isRestDayOverride")
         val restOverride = if (cursor.isNull(restIdx)) null else cursor.getInt(restIdx) == 1
@@ -114,8 +150,34 @@ class DailyProgressSqliteStore(context: Context) :
     }
 
     companion object {
-        private const val DB_NAME = "yawmi_maa_allah.db"
-        private const val DB_VERSION = 1
-        private const val TABLE_NAME = "daily_progress"
+        const val DB_NAME = "yawmi_maa_allah.db"
+        const val DB_VERSION = 2
+        const val TABLE_NAME = "daily_progress"
+        const val DHIKR_TABLE_NAME = "dhikr_progress"
+
+        private val CREATE_DAILY_TABLE_SQL = """
+            CREATE TABLE IF NOT EXISTS $TABLE_NAME (
+                dateIso TEXT PRIMARY KEY,
+                completedItemIds TEXT NOT NULL DEFAULT '',
+                dailyGoalText TEXT NOT NULL DEFAULT '',
+                isRestDayOverride INTEGER,
+                goodMomentText TEXT NOT NULL DEFAULT '',
+                improveMomentText TEXT NOT NULL DEFAULT '',
+                sincereWorkChecked INTEGER NOT NULL DEFAULT 0,
+                noInjusticeChecked INTEGER NOT NULL DEFAULT 0,
+                istighfarCount INTEGER NOT NULL DEFAULT 0,
+                updatedAtMillis INTEGER NOT NULL DEFAULT 0
+            )
+        """.trimIndent()
+
+        private val CREATE_DHIKR_TABLE_SQL = """
+            CREATE TABLE IF NOT EXISTS $DHIKR_TABLE_NAME (
+                dateIso TEXT NOT NULL,
+                dhikrId TEXT NOT NULL,
+                count INTEGER NOT NULL DEFAULT 0,
+                updatedAtMillis INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (dateIso, dhikrId)
+            )
+        """.trimIndent()
     }
 }

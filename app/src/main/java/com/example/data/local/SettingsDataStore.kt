@@ -36,11 +36,13 @@ class SettingsDataStore(private val context: Context) {
         val EVENING_MUHASABAH = booleanPreferencesKey("evening_muhasabah")
     }
 
-    val settingsFlow: Flow<UserSettings> = context.yawmiDataStore.data.map { prefs ->
+    val settingsFlow: Flow<UserSettings> = context.yawmiDataStore.data.map(::prefsToSettings)
+
+    private fun prefsToSettings(prefs: Preferences): UserSettings {
         val restDayStrings = prefs[Keys.REST_DAYS]
         val restDays = restDayStrings?.mapNotNull { it.toIntOrNull() }?.toSet() ?: setOf(1, 7)
 
-        UserSettings(
+        return UserSettings(
             cityId = prefs[Keys.CITY_ID] ?: "tunis",
             useDeviceLocation = prefs[Keys.USE_DEVICE_LOCATION] ?: false,
             customLatitude = prefs[Keys.CUSTOM_LAT],
@@ -52,40 +54,48 @@ class SettingsDataStore(private val context: Context) {
             workEndMinute = prefs[Keys.WORK_END_MIN] ?: 0,
             restDays = restDays,
             notificationsEnabled = prefs[Keys.NOTIFICATIONS_ENABLED] ?: false,
-            muteDuringWork = prefs[Keys.MUTE_DURING_WORK] ?: true,
+            muteDuringWork = prefs[Keys.MUTE_DURING_WORK] ?: false,
             morningReminderEnabled = prefs[Keys.MORNING_REMINDER] ?: true,
             prayerReminderEnabled = prefs[Keys.PRAYER_REMINDER] ?: true,
             eveningMuhasabahEnabled = prefs[Keys.EVENING_MUHASABAH] ?: true
         )
     }
 
-    suspend fun selectCity(cityId: String) {
-        context.yawmiDataStore.edit { prefs ->
+    suspend fun selectCity(cityId: String): UserSettings {
+        val updatedPrefs = context.yawmiDataStore.edit { prefs ->
             prefs[Keys.CITY_ID] = cityId
             prefs[Keys.USE_DEVICE_LOCATION] = false
         }
+        return prefsToSettings(updatedPrefs)
     }
 
-    suspend fun setDeviceCoordinates(lat: Double, lon: Double, label: String) {
-        context.yawmiDataStore.edit { prefs ->
+    suspend fun setDeviceCoordinates(lat: Double, lon: Double, label: String): UserSettings {
+        val updatedPrefs = context.yawmiDataStore.edit { prefs ->
             prefs[Keys.USE_DEVICE_LOCATION] = true
             prefs[Keys.CUSTOM_LAT] = lat
             prefs[Keys.CUSTOM_LON] = lon
             prefs[Keys.CUSTOM_LOC_NAME] = label
         }
+        return prefsToSettings(updatedPrefs)
     }
 
-    suspend fun updateWorkHours(startHour: Int, startMinute: Int, endHour: Int, endMinute: Int) {
-        context.yawmiDataStore.edit { prefs ->
+    suspend fun updateWorkHours(
+        startHour: Int,
+        startMinute: Int,
+        endHour: Int,
+        endMinute: Int
+    ): UserSettings {
+        val updatedPrefs = context.yawmiDataStore.edit { prefs ->
             prefs[Keys.WORK_START_HOUR] = startHour
             prefs[Keys.WORK_START_MIN] = startMinute
             prefs[Keys.WORK_END_HOUR] = endHour
             prefs[Keys.WORK_END_MIN] = endMinute
         }
+        return prefsToSettings(updatedPrefs)
     }
 
-    suspend fun toggleRestDay(dayOfWeek: Int) {
-        context.yawmiDataStore.edit { prefs ->
+    suspend fun toggleRestDay(dayOfWeek: Int): UserSettings {
+        val updatedPrefs = context.yawmiDataStore.edit { prefs ->
             val current = prefs[Keys.REST_DAYS]?.mapNotNull { it.toIntOrNull() }?.toMutableSet()
                 ?: mutableSetOf(1, 7)
             if (current.contains(dayOfWeek)) {
@@ -95,6 +105,7 @@ class SettingsDataStore(private val context: Context) {
             }
             prefs[Keys.REST_DAYS] = current.map { it.toString() }.toSet()
         }
+        return prefsToSettings(updatedPrefs)
     }
 
     suspend fun updateNotificationSettings(
@@ -103,13 +114,14 @@ class SettingsDataStore(private val context: Context) {
         morningReminder: Boolean? = null,
         prayerReminder: Boolean? = null,
         eveningMuhasabah: Boolean? = null
-    ) {
-        context.yawmiDataStore.edit { prefs ->
+    ): UserSettings {
+        val updatedPrefs = context.yawmiDataStore.edit { prefs ->
             notificationsEnabled?.let { prefs[Keys.NOTIFICATIONS_ENABLED] = it }
             muteDuringWork?.let { prefs[Keys.MUTE_DURING_WORK] = it }
             morningReminder?.let { prefs[Keys.MORNING_REMINDER] = it }
             prayerReminder?.let { prefs[Keys.PRAYER_REMINDER] = it }
             eveningMuhasabah?.let { prefs[Keys.EVENING_MUHASABAH] = it }
         }
+        return prefsToSettings(updatedPrefs)
     }
 }

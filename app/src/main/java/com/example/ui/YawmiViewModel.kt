@@ -21,6 +21,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
@@ -59,18 +62,22 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as YawmiApplication
     private val repository = app.repository
 
-    private val tickerFlow = kotlinx.coroutines.flow.flow {
+    private val tickerFlow = flow {
         emit(System.currentTimeMillis())
         while (true) {
             delay(30_000L)
             emit(System.currentTimeMillis())
         }
     }
+
+    private val todayIsoFlow = tickerFlow
+        .map { repository.todayIso() }
+        .distinctUntilChanged()
+
     private val pauseOffsetFlow = MutableStateFlow(0)
     private val libraryTabFlow = MutableStateFlow(0)
     private val dhikrCategoryFlow = MutableStateFlow(DhikrCategory.MORNING)
     private val wisdomTopicFlow = MutableStateFlow(WisdomTopic.ALL)
-    private val dhikrTapCountsFlow = MutableStateFlow<Map<String, Int>>(emptyMap())
     private val adhkarFocusModeFlow = MutableStateFlow(false)
     private val focusedDhikrIdFlow = MutableStateFlow<String?>(null)
     private val feedbackFlow = MutableStateFlow<String?>(null)
@@ -81,19 +88,17 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
         val libTab: Int,
         val dhikrCat: DhikrCategory,
         val wisdomTopic: WisdomTopic,
-        val tapCounts: Map<String, Int>,
         val isFocusMode: Boolean,
         val focusedDhikrId: String?,
         val feedback: String?
     )
 
-    private val uiMetaFlow = combine(
+    private val uiMetaFlow = combine<Any?, UiMeta>(
         tickerFlow,
         pauseOffsetFlow,
         libraryTabFlow,
         dhikrCategoryFlow,
         wisdomTopicFlow,
-        dhikrTapCountsFlow,
         adhkarFocusModeFlow,
         focusedDhikrIdFlow,
         feedbackFlow
@@ -104,21 +109,21 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
             libTab = values[2] as Int,
             dhikrCat = values[3] as DhikrCategory,
             wisdomTopic = values[4] as WisdomTopic,
-            tapCounts = @Suppress("UNCHECKED_CAST") (values[5] as Map<String, Int>),
-            isFocusMode = values[6] as Boolean,
-            focusedDhikrId = values[7] as String?,
-            feedback = values[8] as String?
+            isFocusMode = values[5] as Boolean,
+            focusedDhikrId = values[6] as String?,
+            feedback = values[7] as String?
         )
     }
 
     val uiState: StateFlow<YawmiUiState> = combine(
         repository.settingsFlow,
-        repository.observeTodayProgress(),
+        repository.observeTodayProgress(todayIsoFlow),
+        repository.observeTodayDhikrCounts(todayIsoFlow),
         repository.observeRecentDays(),
         uiMetaFlow
-    ) { settings, todayEntity, recentDays, meta ->
+    ) { settings, todayEntity, dhikrCounts, recentDays, meta ->
         val cal = Calendar.getInstance()
-        val prayerTimes = repository.calculateTodayPrayers(settings)
+        val prayerTimes = repository.calculateTodayPrayers(settings, cal)
         val currentMinuteOfDay = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
         val nextPrayer = PrayerTimesCalculator.getNextPrayer(prayerTimes, currentMinuteOfDay)
 
@@ -165,7 +170,7 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
             selectedLibraryTab = meta.libTab,
             selectedDhikrCategory = meta.dhikrCat,
             selectedWisdomTopic = meta.wisdomTopic,
-            dhikrTapCounts = meta.tapCounts,
+            dhikrTapCounts = dhikrCounts,
             isAdhkarFocusMode = meta.isFocusMode,
             focusedDhikrId = meta.focusedDhikrId,
             feedbackMessage = meta.feedback
@@ -221,18 +226,15 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun incrementDhikr(dhikrId: String, target: Int) {
-        val currentMap = dhikrTapCountsFlow.value.toMutableMap()
-        val curr = currentMap[dhikrId] ?: 0
-        if (curr < target) {
-            currentMap[dhikrId] = curr + 1
-            dhikrTapCountsFlow.value = currentMap
+        viewModelScope.launch {
+            repository.incrementDhikr(dhikrId, target)
         }
     }
 
     fun resetDhikr(dhikrId: String) {
-        val currentMap = dhikrTapCountsFlow.value.toMutableMap()
-        currentMap[dhikrId] = 0
-        dhikrTapCountsFlow.value = currentMap
+        viewModelScope.launch {
+            repository.resetDhikr(dhikrId)
+        }
     }
 
     fun saveMuhasabah(
@@ -256,24 +258,24 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun selectCity(cityId: String) {
         viewModelScope.launch {
-            repository.selectCity(cityId)
-            rescheduleFromCurrent()
+            val updated = repository.selectCity(cityId)
+            QuietReminderScheduler.rescheduleReminders(app, updated)
             feedbackFlow.value = "تم تحديث المدينة وضبط أوقات الصلاة"
         }
     }
 
     fun setDeviceCoordinates(lat: Double, lon: Double, label: String) {
         viewModelScope.launch {
-            repository.setDeviceCoordinates(lat, lon, label)
-            rescheduleFromCurrent()
+            val updated = repository.setDeviceCoordinates(lat, lon, label)
+            QuietReminderScheduler.rescheduleReminders(app, updated)
             feedbackFlow.value = "تم ضبط المواقيت حسب موقعك الحالي"
         }
     }
 
     fun updateWorkHours(startHour: Int, startMinute: Int, endHour: Int, endMinute: Int) {
         viewModelScope.launch {
-            repository.updateWorkHours(startHour, startMinute, endHour, endMinute)
-            rescheduleFromCurrent()
+            val updated = repository.updateWorkHours(startHour, startMinute, endHour, endMinute)
+            QuietReminderScheduler.rescheduleReminders(app, updated)
         }
     }
 
@@ -291,23 +293,14 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
         eveningMuhasabah: Boolean? = null
     ) {
         viewModelScope.launch {
-            repository.updateNotificationSettings(
+            val updated = repository.updateNotificationSettings(
                 notificationsEnabled, muteDuringWork, morningReminder, prayerReminder, eveningMuhasabah
             )
-            rescheduleFromCurrent()
+            QuietReminderScheduler.rescheduleReminders(app, updated)
         }
     }
 
     fun clearFeedback() {
         feedbackFlow.value = null
-    }
-
-    private fun rescheduleFromCurrent() {
-        val current = uiState.value
-        QuietReminderScheduler.rescheduleReminders(
-            context = app,
-            settings = current.settings,
-            prayerTimes = current.prayerTimes
-        )
     }
 }

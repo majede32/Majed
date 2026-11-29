@@ -154,7 +154,7 @@ fun AdhkarTabContent(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.CenterFocusStrong,
-                                contentDescription = null,
+                                contentDescription = "تفعيل وضع التركيز",
                                 modifier = Modifier.size(18.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
@@ -275,7 +275,7 @@ private fun AdhkarFocusReader(
                     ) {
                         Icon(
                             imageVector = Icons.Outlined.Close,
-                            contentDescription = null,
+                            contentDescription = "إنهاء وضع التركيز",
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -372,7 +372,7 @@ private fun AdhkarFocusReader(
                         if (isDone) {
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null,
+                                contentDescription = "ذكر مكتمل",
                                 modifier = Modifier.size(22.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
@@ -403,7 +403,7 @@ private fun AdhkarFocusReader(
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = null,
+                            contentDescription = "الذكر السابق",
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
@@ -437,7 +437,7 @@ private fun AdhkarFocusReader(
                         Spacer(modifier = Modifier.width(4.dp))
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.ArrowForward,
-                            contentDescription = null,
+                            contentDescription = "الذكر التالي",
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -522,7 +522,7 @@ private fun DhikrCard(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Verified,
-                        contentDescription = null,
+                        contentDescription = "مصدر موثق",
                         tint = MaterialTheme.colorScheme.tertiary,
                         modifier = Modifier.size(16.dp)
                     )
