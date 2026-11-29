@@ -2,6 +2,7 @@ package com.example.ui.screens.library
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,11 +38,15 @@ import androidx.compose.ui.unit.dp
 import com.example.data.AuthenticContentRepository
 import com.example.domain.ScholarGuide
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ScholarsTabContent() {
+    val prophetGuide = AuthenticContentRepository.scholars.filter { it.id == "prophet_muhammad" }
+    val educatorScholars = AuthenticContentRepository.scholars.filter { it.id != "prophet_muhammad" }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -49,6 +54,7 @@ fun ScholarsTabContent() {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
                     .widthIn(max = 640.dp),
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.45f)
@@ -62,14 +68,50 @@ fun ScholarsTabContent() {
             }
         }
 
-        items(AuthenticContentRepository.scholars, key = { it.id }) { scholar ->
+        stickyHeader {
+            SectionStickyHeader(title = "المرجعية النبوية الأولى")
+        }
+
+        items(prophetGuide, key = { it.id }) { scholar ->
             ScholarGuideCard(
                 scholar = scholar,
-                modifier = Modifier.widthIn(max = 640.dp)
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .widthIn(max = 640.dp)
             )
         }
 
-        item { Spacer(modifier = Modifier.height(12.dp)) }
+        stickyHeader {
+            SectionStickyHeader(title = "منهج العلماء والمربّين (${educatorScholars.size})")
+        }
+
+        items(educatorScholars, key = { it.id }) { scholar ->
+            ScholarGuideCard(
+                scholar = scholar,
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .widthIn(max = 640.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SectionStickyHeader(title: String) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.background.copy(alpha = 0.96f),
+        tonalElevation = 1.dp
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier
+                .widthIn(max = 640.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp)
+        )
     }
 }
 

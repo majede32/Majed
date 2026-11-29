@@ -158,6 +158,9 @@ fun YawmiApp(
     }
 
     val isSettings = currentRoute == YawmiRoutes.SETTINGS
+    val isFocusChromeHidden = currentRoute == YawmiRoutes.LIBRARY &&
+        state.selectedLibraryTab == 0 &&
+        state.isAdhkarFocusMode
     val topBarTitle = when (currentRoute) {
         YawmiRoutes.SETTINGS -> "الإعدادات والتوقيت"
         YawmiRoutes.SCHEDULE -> "البرنامج اليومي"
@@ -174,7 +177,8 @@ fun YawmiApp(
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             topBar = {
-                CenterAlignedTopAppBar(
+                if (!isFocusChromeHidden) {
+                    CenterAlignedTopAppBar(
                     title = {
                         Text(
                             text = topBarTitle,
@@ -213,9 +217,10 @@ fun YawmiApp(
                         titleContentColor = MaterialTheme.colorScheme.primary
                     )
                 )
+                }
             },
             bottomBar = {
-                if (!useNavRail && !isSettings) {
+                if (!useNavRail && !isSettings && !isFocusChromeHidden) {
                     NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surface
                     ) {
@@ -249,7 +254,7 @@ fun YawmiApp(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                if (useNavRail && !isSettings) {
+                if (useNavRail && !isSettings && !isFocusChromeHidden) {
                     NavigationRail(
                         containerColor = MaterialTheme.colorScheme.surface
                     ) {
@@ -305,7 +310,8 @@ fun YawmiApp(
                             onSelectDhikrCategory = viewModel::selectDhikrCategory,
                             onSelectWisdomTopic = viewModel::selectWisdomTopic,
                             onIncrementDhikr = viewModel::incrementDhikr,
-                            onResetDhikr = viewModel::resetDhikr
+                            onResetDhikr = viewModel::resetDhikr,
+                            onSetAdhkarFocusMode = viewModel::setAdhkarFocusMode
                         )
                     }
                     composable(YawmiRoutes.MUHASABAH) {

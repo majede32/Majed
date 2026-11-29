@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
@@ -29,31 +30,35 @@ fun LibraryScreen(
     onSelectWisdomTopic: (WisdomTopic) -> Unit,
     onIncrementDhikr: (String, Int) -> Unit,
     onResetDhikr: (String) -> Unit,
+    onSetAdhkarFocusMode: (Boolean, String?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val tabTitles = listOf("الأذكار", "منهج العلماء", "القرآن والسنّة")
+    val hideTabsForFocus = state.selectedLibraryTab == 0 && state.isAdhkarFocusMode
 
     Column(
         modifier = modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        PrimaryTabRow(
-            selectedTabIndex = state.selectedLibraryTab.coerceIn(0, 2),
-            modifier = Modifier.widthIn(max = 640.dp)
-        ) {
-            tabTitles.forEachIndexed { index, title ->
-                Tab(
-                    selected = state.selectedLibraryTab == index,
-                    onClick = { onSelectTab(index) },
-                    text = {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleSmall,
-                            maxLines = 1
-                        )
-                    },
-                    modifier = Modifier.testTag("library_tab_$index")
-                )
+        AnimatedVisibility(visible = !hideTabsForFocus) {
+            PrimaryTabRow(
+                selectedTabIndex = state.selectedLibraryTab.coerceIn(0, 2),
+                modifier = Modifier.widthIn(max = 640.dp)
+            ) {
+                tabTitles.forEachIndexed { index, title ->
+                    Tab(
+                        selected = state.selectedLibraryTab == index,
+                        onClick = { onSelectTab(index) },
+                        text = {
+                            Text(
+                                text = title,
+                                style = MaterialTheme.typography.titleSmall,
+                                maxLines = 1
+                            )
+                        },
+                        modifier = Modifier.testTag("library_tab_$index")
+                    )
+                }
             }
         }
 
@@ -61,9 +66,12 @@ fun LibraryScreen(
             0 -> AdhkarTabContent(
                 selectedCategory = state.selectedDhikrCategory,
                 tapCounts = state.dhikrTapCounts,
+                isFocusMode = state.isAdhkarFocusMode,
+                focusedDhikrId = state.focusedDhikrId,
                 onSelectCategory = onSelectDhikrCategory,
                 onIncrement = onIncrementDhikr,
-                onReset = onResetDhikr
+                onReset = onResetDhikr,
+                onSetFocusMode = onSetAdhkarFocusMode
             )
             1 -> ScholarsTabContent()
             else -> QuranSunnahTabContent(

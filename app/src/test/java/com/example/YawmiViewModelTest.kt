@@ -97,4 +97,22 @@ class YawmiViewModelTest {
             assertEquals(7, updated.todayProgress?.istighfarCount)
         }
     }
+
+    @Test
+    fun adhkarFocusModeTogglesAndClearsOnTabSwitch() = runBlocking {
+        withTimeout(10_000L) {
+            viewModel.setAdhkarFocusMode(true, "m_hasbi_allah")
+            val focused = viewModel.uiState.first {
+                it.isAdhkarFocusMode && it.focusedDhikrId == "m_hasbi_allah"
+            }
+            assertTrue(focused.isAdhkarFocusMode)
+            assertEquals("m_hasbi_allah", focused.focusedDhikrId)
+
+            viewModel.setLibraryTab(1)
+            val exitedOnTabSwitch = viewModel.uiState.first {
+                it.selectedLibraryTab == 1 && !it.isAdhkarFocusMode
+            }
+            assertEquals(false, exitedOnTabSwitch.isAdhkarFocusMode)
+        }
+    }
 }

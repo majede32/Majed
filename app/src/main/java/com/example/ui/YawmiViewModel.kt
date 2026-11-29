@@ -49,6 +49,8 @@ data class YawmiUiState(
     val selectedDhikrCategory: DhikrCategory = DhikrCategory.MORNING,
     val selectedWisdomTopic: WisdomTopic = WisdomTopic.ALL,
     val dhikrTapCounts: Map<String, Int> = emptyMap(),
+    val isAdhkarFocusMode: Boolean = false,
+    val focusedDhikrId: String? = null,
     val feedbackMessage: String? = null
 )
 
@@ -69,6 +71,8 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
     private val dhikrCategoryFlow = MutableStateFlow(DhikrCategory.MORNING)
     private val wisdomTopicFlow = MutableStateFlow(WisdomTopic.ALL)
     private val dhikrTapCountsFlow = MutableStateFlow<Map<String, Int>>(emptyMap())
+    private val adhkarFocusModeFlow = MutableStateFlow(false)
+    private val focusedDhikrIdFlow = MutableStateFlow<String?>(null)
     private val feedbackFlow = MutableStateFlow<String?>(null)
 
     private data class UiMeta(
@@ -78,6 +82,8 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
         val dhikrCat: DhikrCategory,
         val wisdomTopic: WisdomTopic,
         val tapCounts: Map<String, Int>,
+        val isFocusMode: Boolean,
+        val focusedDhikrId: String?,
         val feedback: String?
     )
 
@@ -88,6 +94,8 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
         dhikrCategoryFlow,
         wisdomTopicFlow,
         dhikrTapCountsFlow,
+        adhkarFocusModeFlow,
+        focusedDhikrIdFlow,
         feedbackFlow
     ) { values ->
         UiMeta(
@@ -97,7 +105,9 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
             dhikrCat = values[3] as DhikrCategory,
             wisdomTopic = values[4] as WisdomTopic,
             tapCounts = @Suppress("UNCHECKED_CAST") (values[5] as Map<String, Int>),
-            feedback = values[6] as String?
+            isFocusMode = values[6] as Boolean,
+            focusedDhikrId = values[7] as String?,
+            feedback = values[8] as String?
         )
     }
 
@@ -156,6 +166,8 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
             selectedDhikrCategory = meta.dhikrCat,
             selectedWisdomTopic = meta.wisdomTopic,
             dhikrTapCounts = meta.tapCounts,
+            isAdhkarFocusMode = meta.isFocusMode,
+            focusedDhikrId = meta.focusedDhikrId,
             feedbackMessage = meta.feedback
         )
     }.stateIn(
@@ -189,10 +201,19 @@ class YawmiViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setLibraryTab(tabIndex: Int) {
         libraryTabFlow.value = tabIndex
+        if (tabIndex != 0 && adhkarFocusModeFlow.value) {
+            adhkarFocusModeFlow.value = false
+        }
     }
 
     fun selectDhikrCategory(category: DhikrCategory) {
         dhikrCategoryFlow.value = category
+        focusedDhikrIdFlow.value = null
+    }
+
+    fun setAdhkarFocusMode(enabled: Boolean, dhikrId: String? = null) {
+        adhkarFocusModeFlow.value = enabled
+        focusedDhikrIdFlow.value = if (enabled) dhikrId ?: focusedDhikrIdFlow.value else null
     }
 
     fun selectWisdomTopic(topic: WisdomTopic) {

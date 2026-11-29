@@ -1,15 +1,14 @@
 package com.example.ui.screens.library
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,6 +30,7 @@ import com.example.domain.AuthenticPause
 import com.example.domain.WisdomTopic
 import com.example.ui.theme.AmiriFontFamily
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun QuranSunnahTabContent(
     selectedTopic: WisdomTopic,
@@ -44,25 +44,59 @@ fun QuranSunnahTabContent(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 640.dp)
-                    .horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+        stickyHeader {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                color = MaterialTheme.colorScheme.background.copy(alpha = 0.97f),
+                tonalElevation = 2.dp
             ) {
-                WisdomTopic.entries.forEach { topic ->
-                    FilterChip(
-                        selected = topic == selectedTopic,
-                        onClick = { onSelectTopic(topic) },
-                        label = { Text(topic.arabicLabel) },
-                        modifier = Modifier.testTag("wisdom_topic_${topic.name}")
-                    )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 640.dp)
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        WisdomTopic.entries.forEach { topic ->
+                            FilterChip(
+                                selected = topic == selectedTopic,
+                                onClick = { onSelectTopic(topic) },
+                                label = { Text(topic.arabicLabel) },
+                                modifier = Modifier.testTag("wisdom_topic_${topic.name}")
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .widthIn(max = 640.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "المحور: ${selectedTopic.arabicLabel}",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = "${pauses.size} وقفة موثّقة",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
             }
         }
@@ -70,11 +104,11 @@ fun QuranSunnahTabContent(
         items(pauses, key = { it.id }) { pause ->
             WisdomItemCard(
                 pause = pause,
-                modifier = Modifier.widthIn(max = 640.dp)
+                modifier = Modifier
+                    .padding(horizontal = 16.dp)
+                    .widthIn(max = 640.dp)
             )
         }
-
-        item { Spacer(modifier = Modifier.height(12.dp)) }
     }
 }
 
